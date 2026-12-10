@@ -2,14 +2,19 @@ package interpreter.controller;
 
 import interpreter.exceptions.MyException;
 import interpreter.model.PrgState;
+import interpreter.model.adt.IHeap;
 import interpreter.repository.IRepository;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.*;
 import java.util.stream.Collectors;
 import java.util.concurrent.Executors;
+
+import static interpreter.controller.GarbageCollector.getAddrFromSymTable;
+import static interpreter.controller.GarbageCollector.safeGarbageCollector;
 
 public class Controller {
     private final IRepository repo;
@@ -82,5 +87,15 @@ public class Controller {
             repo.logPrgStateExec(prg);
 
         repo.setPrgList(prgList);
+    }
+
+    private void collectGarbage(List<PrgState> prgList) {
+        Set<Integer> roots = getAddrFromSymTable(prgList.stream()
+                .flatMap(p -> p.getSymTable().toMap().values().stream())
+                .toList());
+
+        IHeap heap = prgList.getFirst().getHeap();
+
+        heap.setContent(safeGarbageCollector(roots, heap.getContent()));
     }
 }
