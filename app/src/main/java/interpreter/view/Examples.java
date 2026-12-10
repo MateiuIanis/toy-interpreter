@@ -168,6 +168,37 @@ public class Examples {
                     )
             );
 
+    public static final IStmt EX11 =
+            new CompStmt(
+                    new VarDeclStmt("a", new RefType(new IntType())),
+                    new CompStmt(
+                            new NewStmt("a", new ValueExp(new IntValue(22))),
+                            new CompStmt(
+                                    new VarDeclStmt("v", new IntType()),
+                                    new CompStmt(
+                                            new AssignStmt("v", new ValueExp(new IntValue(10))),
+                                            new CompStmt(
+                                                    new ForkStmt(
+                                                            new CompStmt(
+                                                                    new WriteHeapStmt("a", new ValueExp(new IntValue(30))),
+                                                                    new CompStmt(
+                                                                            new AssignStmt("v", new ValueExp(new IntValue(32))),
+                                                                            new CompStmt(
+                                                                                    new PrintStmt(new VarExp("v")),
+                                                                                    new PrintStmt(new ReadHeapExp(new VarExp("a")))
+                                                                            )
+                                                                    )
+                                                            )
+                                                    ),
+                                                    new CompStmt(
+                                                            new PrintStmt(new VarExp("v")),
+                                                            new PrintStmt(new ReadHeapExp(new VarExp("a")))
+                                                    )
+                                            )
+                                    )
+                            )
+                    )
+            );
 
     public static IStmt[] getExamples() {
         IStmt ex1 = new CompStmt(
@@ -237,6 +268,6 @@ public class Examples {
                 )
         );
 
-        return new IStmt[]{ex1, ex2, ex3, EX4, EX5, EX6, EX7, EX8, EX9, EX10};
+        return new IStmt[]{ex1, ex2, ex3, EX4, EX5, EX6, EX7, EX8, EX9, EX10, EX11};
     }
 }

@@ -115,6 +115,8 @@ public class PrgState {
     public String toLogString() {
         var sb = new StringBuilder();
 
+        sb.append("Id: ").append(id).append("\n");
+
         sb.append("ExeStack:\n");
         exeStack.toList().forEach(s -> sb.append(s).append('\n'));
 
@@ -133,13 +135,13 @@ public class PrgState {
         new TreeMap<>(heap.getContent()).forEach((address, value) ->
                 sb.append(address).append(" --> ").append(value).append('\n'));
 
-        sb.append("Id: ").append(id).append("\n");
         return sb.toString();
     }
 
     @Override
     public String toString() {
-        return "Id: " + id + "\n" +
+        return "Program:\n" + originalProgram + "\n" +
+                "Id: " + id + "\n" +
                 "ExeStack: " + exeStack + "\n" +
                 "SymTable: " + symTable + "\n" +
                 "Out: " + out + "\n" +

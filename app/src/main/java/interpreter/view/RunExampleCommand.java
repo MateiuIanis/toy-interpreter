@@ -22,6 +22,7 @@ public class RunExampleCommand extends Command {
         executed = true;
 
         try {
+            controller.setDisplayFlag(true);
             controller.allStep();
         } catch (MyException | InterruptedException e) {
             System.out.println("Error: " + e.getMessage());

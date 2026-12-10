@@ -45,6 +45,7 @@ public class Controller {
     private void display(PrgState state) {
         if (displayFlag) {
             System.out.println(state);
+            System.out.println();
         }
     }
 
@@ -52,7 +53,7 @@ public class Controller {
         this.displayFlag = displayFlag;
     }
 
-    private List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
+    List<PrgState> removeCompletedPrg(List<PrgState> inPrgList) {
         return inPrgList.stream()
                 .filter(PrgState::isNotCompleted)
                 .collect(Collectors.toList());
@@ -61,8 +62,10 @@ public class Controller {
     private void oneStepForAllPrg(List<PrgState> prgList)
             throws MyException, InterruptedException {
 
-        for (PrgState prg : prgList)
+        for (PrgState prg : prgList) {
+            display(prg);
             repo.logPrgStateExec(prg);
+        }
 
         List<Callable<Optional<PrgState>>> callList = prgList.stream()
                 .map(p -> (Callable<Optional<PrgState>>) p::oneStep)
@@ -83,13 +86,15 @@ public class Controller {
 
         prgList.addAll(newPrgList);
 
-        for (PrgState prg : prgList)
+        for (PrgState prg : prgList) {
+            display(prg);
             repo.logPrgStateExec(prg);
+        }
 
         repo.setPrgList(prgList);
     }
 
-    private void collectGarbage(List<PrgState> prgList) {
+    void collectGarbage(List<PrgState> prgList) {
         Set<Integer> roots = getAddrFromSymTable(prgList.stream()
                 .flatMap(p -> p.getSymTable().toMap().values().stream())
                 .toList());
@@ -97,5 +102,16 @@ public class Controller {
         IHeap heap = prgList.getFirst().getHeap();
 
         heap.setContent(safeGarbageCollector(roots, heap.getContent()));
+    }
+
+    public void displayOutput() {
+        List<PrgState> states = repo.getPrgList();
+
+        if (!states.isEmpty()) {
+            System.out.println("Output:");
+
+            states.get(0).getOut().toList()
+                    .forEach(System.out::println);
+        }
     }
 }

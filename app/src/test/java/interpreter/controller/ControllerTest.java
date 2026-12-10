@@ -39,7 +39,7 @@ class ControllerTest {
                 new Repository(state, dir.resolve("test-log.txt").toString())
         );
 
-        assertThrows(StatementException.class, () -> controller.oneStep(state));
+        assertThrows(StatementException.class, () -> state.oneStep());
     }
 
     @Test
