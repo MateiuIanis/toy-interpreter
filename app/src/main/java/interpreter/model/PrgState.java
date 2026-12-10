@@ -1,11 +1,13 @@
 
 package interpreter.model;
 
+import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
 import interpreter.model.value.IValue;
 import interpreter.model.value.StringValue;
 
+import java.util.Optional;
 import java.io.BufferedReader;
 import java.util.TreeMap;
 
@@ -16,6 +18,12 @@ public class PrgState {
     private final IStmt originalProgram;
     private IDictionary<StringValue, BufferedReader> fileTable;
     private IHeap heap;
+    private final int id;
+    private static int nextId = 1;
+
+    private static synchronized int newId() {
+        return nextId++;
+    }
 
     public PrgState(
             IStack<IStmt> exeStack,
@@ -31,6 +39,7 @@ public class PrgState {
         this.fileTable = fileTable;
         this.heap = heap;
         this.originalProgram = program;
+        this.id = newId();
 
         this.exeStack.push(program);
     }
@@ -86,6 +95,22 @@ public class PrgState {
         return originalProgram;
     }
 
+    public int getId() {
+        return id;
+    }
+
+    public boolean isNotCompleted() {
+        return !exeStack.isEmpty();
+    }
+
+    public Optional<PrgState> oneStep() throws MyException {
+        if (exeStack.isEmpty())
+            throw new StatementException("program state stack is empty");
+
+        IStmt crtStmt = exeStack.pop();
+        return crtStmt.execute(this);
+    }
+
     public String toLogString() {
         var sb = new StringBuilder();
 
@@ -107,16 +132,17 @@ public class PrgState {
         new TreeMap<>(heap.getContent()).forEach((address, value) ->
                 sb.append(address).append(" --> ").append(value).append('\n'));
 
+        sb.append("Id: ").append(id).append("\n");
         return sb.toString();
     }
 
     @Override
     public String toString() {
-        return "\nExecution Stack: " + exeStack
-                + "\nSymbol Table: " + symTable
-                + "\nOutput: " + out
-                + "\nFile Table: " + fileTable
-                + "\nHeap: " + heap
-                + "\nOriginal Program: " + originalProgram;
+        return "Id: " + id + "\n" +
+                "ExeStack: " + exeStack + "\n" +
+                "SymTable: " + symTable + "\n" +
+                "Out: " + out + "\n" +
+                "FileTable: " + fileTable + "\n" +
+                "Heap: " + heap;
     }
 }
