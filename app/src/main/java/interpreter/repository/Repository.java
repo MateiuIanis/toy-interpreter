@@ -1,41 +1,51 @@
+
 package interpreter.repository;
 
-import interpreter.model.PrgState;
-import interpreter.exceptions.RepositoryException;
 import interpreter.exceptions.MyException;
+import interpreter.exceptions.RepositoryException;
+import interpreter.model.PrgState;
 
-import java.util.List;
-import java.util.ArrayList;
 import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
-import java.io.PrintWriter;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Repository implements IRepository {
-    private final List<PrgState> prgList;
+    private List<PrgState> prgList;
     private final String logFilePath;
 
-    public Repository(PrgState initial, String logFilePath) {
+    public Repository(PrgState initialPrg, String logFilePath) {
         this.prgList = new ArrayList<>();
-        prgList.add(initial);
+        this.prgList.add(initialPrg);
         this.logFilePath = logFilePath;
     }
 
     @Override
-    public PrgState getCrtPrg() {
-        return prgList.get(0);
+    public List<PrgState> getPrgList() {
+        return new ArrayList<>(prgList);
     }
 
     @Override
-    public void logPrgStateExec() throws MyException {
-        try (var logFile = new PrintWriter(
-                new BufferedWriter(new FileWriter(logFilePath, true)))) {
+    public void setPrgList(List<PrgState> prgList) {
+        this.prgList = new ArrayList<>(prgList);
+    }
 
-            logFile.println(getCrtPrg().toLogString());
+    @Override
+    public void logPrgStateExec(PrgState state) throws MyException {
+        try (BufferedWriter writer = Files.newBufferedWriter(
+                Path.of(logFilePath),
+                StandardOpenOption.CREATE,
+                StandardOpenOption.APPEND)) {
+
+            writer.write(state.toLogString());
+            writer.newLine();
 
         } catch (IOException e) {
             throw new RepositoryException(
-                    "cannot write the log file " + logFilePath + ": " + e.getMessage()
+                    "Error writing to log file: " + e.getMessage()
             );
         }
     }

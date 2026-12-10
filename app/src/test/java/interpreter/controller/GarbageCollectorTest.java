@@ -16,7 +16,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class GarbageCollectorTest {
 
-    // Starea de după new(v, 30) din EX9
     private final List<IValue> symTable = List.of(
             new RefValue(3, new IntType()),
             new RefValue(2, new RefType(new IntType()))
