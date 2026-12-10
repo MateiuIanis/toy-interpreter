@@ -55,4 +55,11 @@ public class MyDictionary<K, V> implements IDictionary<K, V> {
     public String toString() {
         return dict.toString();
     }
+
+    @Override
+    public IDictionary<K, V> copy() {
+        MyDictionary<K, V> newDictionary = new MyDictionary<>();
+        newDictionary.dict.putAll(this.dict);
+        return newDictionary;
+    }
 }
