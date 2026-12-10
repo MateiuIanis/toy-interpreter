@@ -1,6 +1,7 @@
 
 package interpreter.model;
 
+import interpreter.exceptions.MyException;
 import interpreter.exceptions.StatementException;
 import interpreter.model.adt.*;
 import interpreter.model.stmt.IStmt;
@@ -103,7 +104,7 @@ public class PrgState {
         return !exeStack.isEmpty();
     }
 
-    public Optional<PrgState> oneStep() throws MyException {
+    public Optional<PrgState> oneStep() throws MyException, StatementException {
         if (exeStack.isEmpty())
             throw new StatementException("program state stack is empty");
 
